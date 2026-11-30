@@ -18,6 +18,7 @@ export const PERIODS = [
   { key: "mes", label: "Este mês" },
   { key: "mes_anterior", label: "Mês passado" },
   { key: "90d", label: "90 dias" },
+  { key: "12m", label: "12 meses" },
 ] as const;
 
 export type PeriodKey = (typeof PERIODS)[number]["key"];
@@ -49,6 +50,8 @@ export function resolvePeriod(key: PeriodKey, now = new Date()): DateRange {
       return { since: addDays(today, -29), until: today };
     case "90d":
       return { since: addDays(today, -89), until: today };
+    case "12m":
+      return { since: addDays(today, -364), until: today };
     case "mes":
       return { since: `${today.slice(0, 7)}-01`, until: today };
     case "mes_anterior": {

@@ -22,7 +22,7 @@ export function SyncButton() {
             toast.error(r.message);
             return;
           }
-          toast.success(`Meta Ads atualizada: ${r.rows} linhas (últimos 30 dias).`);
+          toast.success(`Meta Ads atualizada: ${r.rows} linhas (últimos 12 meses).`);
           for (const w of r.warnings) toast.warning(w);
         })
       }
