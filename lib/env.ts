@@ -144,6 +144,23 @@ const schema = z.object({
   // O <PublicEnvScript/> injeta os valores em runtime.
   APP_NAME: z.string().optional().default(""),
   APP_LOGO_URL: z.string().optional().default(""),
+
+  // Vercel Cron envia `Authorization: Bearer $CRON_SECRET` quando a var existe.
+  // Aceito pelos crons novos junto com INTERNAL_CRON_SECRET/INTERNAL_SECRET.
+  CRON_SECRET: z.string().optional().default(""),
+
+  // Dashboard de tráfego (migration 0087) — tudo opcional: sem as vars o
+  // dashboard mostra o passo a passo de conexão em vez de quebrar.
+  // Org que recebe as métricas (UUID). Fonte confiável: env, nunca o body.
+  ADS_ORGANIZATION_ID: z.string().optional().default(""),
+  // Meta Marketing API — token de System User (Business Manager), permissão
+  // ads_read. Enviado no header Authorization, nunca na query string.
+  META_ADS_ACCESS_TOKEN: z.string().optional().default(""),
+  // IDs das contas de anúncio separados por vírgula (com ou sem "act_").
+  META_AD_ACCOUNT_IDS: z.string().optional().default(""),
+  // Segredo do Google Ads Script → POST /api/v1/integrations/google-ads/ingest.
+  // Mín. 32 caracteres (validado no uso). Gerar: openssl rand -hex 32
+  GOOGLE_ADS_INGEST_SECRET: z.string().optional().default(""),
 });
 
 let parsed = schema.safeParse(process.env);

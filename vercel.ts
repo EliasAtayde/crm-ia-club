@@ -26,6 +26,8 @@ const config: VercelConfig = {
     { path: "/api/v1/cron/agent-dispatcher", schedule: "5 0 * * *" },
     { path: "/api/v1/cron/routing-worker", schedule: "10 0 * * *" },
     { path: "/api/v1/cron/event-log-drain", schedule: "15 0 * * *" },
+    // Dashboard de tráfego: puxa a Meta Ads dos últimos 7 dias (06h BRT).
+    { path: "/api/v1/cron/ads-sync", schedule: "0 9 * * *" },
   ],
   functions: {
     // EPIC-13 S-13.08: ToolLoopAgent runtime can issue multiple tool calls per

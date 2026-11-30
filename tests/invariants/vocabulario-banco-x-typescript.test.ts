@@ -102,6 +102,13 @@ const PARES: Array<{
     arquivo: "lib/agent-engine/db/repository.ts",
     simbolo: "InboxKind",
   },
+  {
+    tabela: "ad_campaign_daily_metrics",
+    coluna: "platform",
+    // lib/ads/types.ts → AdPlatform. Nasce no mesmo commit da migration 0087.
+    arquivo: "lib/ads/types.ts",
+    simbolo: "AdPlatform",
+  },
 ];
 
 /** Tira um nível de parênteses externos, se ele envolver a expressão inteira. */
