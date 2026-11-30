@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Atkinson_Hyperlegible, IBM_Plex_Mono } from "next/font/google";
+import { Atkinson_Hyperlegible, Barlow_Condensed, IBM_Plex_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import { branding } from "@/lib/branding";
 import { ThemeProvider } from "@/lib/theme";
@@ -12,6 +12,14 @@ const atkinson = Atkinson_Hyperlegible({
   weight: ["400", "700"],
   display: "swap",
   variable: "--font-atkinson",
+});
+
+// Condensada pesada para números grandes (KPIs) — o visual do relatório Atayde.
+const display = Barlow_Condensed({
+  subsets: ["latin", "latin-ext"],
+  weight: ["600", "700"],
+  display: "swap",
+  variable: "--font-display",
 });
 
 const plexMono = IBM_Plex_Mono({
@@ -75,7 +83,7 @@ export default function RootLayout({
       lang="pt-BR"
       data-theme="dark"
       suppressHydrationWarning
-      className={`${atkinson.variable} ${plexMono.variable}`}
+      className={`${atkinson.variable} ${display.variable} ${plexMono.variable}`}
     >
       <head>
         {/* Config pública do Supabase em runtime (imagem genérica self-host). */}
