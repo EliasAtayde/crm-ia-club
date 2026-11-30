@@ -30,7 +30,8 @@ export async function syncAdsNow(): Promise<SyncNowResult> {
     return { ok: false, message: "Meta Ads ainda não está configurada." };
   }
 
-  const result = await syncMetaAds(30);
+  // Manual = histórico de 12 meses (idempotente: regravar não duplica).
+  const result = await syncMetaAds(365);
   void audit({
     action: "ads.meta_synced",
     actorUserId: user.id,

@@ -31,10 +31,35 @@ export function getAdsConfigStatus(): AdsConfigStatus {
   };
 }
 
+/** Máximo de dias por sync (a Meta guarda ~37 meses; 400 cobre 12 meses com folga). */
+export const MAX_SYNC_DAYS = 400;
+/** A Graph API responde melhor a janelas curtas: o histórico é buscado em blocos. */
+const CHUNK_DAYS = 90;
+
 export function syncWindow(days: number, now = new Date()): { since: string; until: string } {
-  const safeDays = Math.min(Math.max(Math.trunc(days), 1), 90);
+  const safeDays = Math.min(Math.max(Math.trunc(days), 1), MAX_SYNC_DAYS);
   const start = new Date(now.getTime() - (safeDays - 1) * 86_400_000);
   return { since: ymdInSaoPaulo(start), until: ymdInSaoPaulo(now) };
+}
+
+function shiftYmd(ymd: string, delta: number): string {
+  const d = new Date(`${ymd}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + delta);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Divide [since, until] em blocos de até CHUNK_DAYS dias, em ordem. */
+export function chunkRange(
+  since: string,
+  until: string,
+  size = CHUNK_DAYS,
+): { since: string; until: string }[] {
+  const out: { since: string; until: string }[] = [];
+  for (let start = since; start <= until; start = shiftYmd(start, size)) {
+    const end = shiftYmd(start, size - 1);
+    out.push({ since: start, until: end < until ? end : until });
+  }
+  return out;
 }
 
 export interface MetaSyncResult {
@@ -59,13 +84,15 @@ export async function syncMetaAds(days = 7): Promise<MetaSyncResult> {
 
   for (const accountId of parseMetaAccountIds(env.META_AD_ACCOUNT_IDS)) {
     try {
-      const metrics = await fetchMetaCampaignInsights({
-        token: env.META_ADS_ACCESS_TOKEN,
-        accountId,
-        since,
-        until,
-      });
-      rows += await upsertAdMetrics(admin, status.organizationId, metrics);
+      for (const chunk of chunkRange(since, until)) {
+        const metrics = await fetchMetaCampaignInsights({
+          token: env.META_ADS_ACCESS_TOKEN,
+          accountId,
+          since: chunk.since,
+          until: chunk.until,
+        });
+        rows += await upsertAdMetrics(admin, status.organizationId, metrics);
+      }
     } catch (e) {
       // Uma conta com problema (token sem acesso a ela) não derruba as outras.
       const message = e instanceof MetaApiError || e instanceof Error ? e.message : String(e);

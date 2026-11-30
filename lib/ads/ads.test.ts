@@ -18,6 +18,7 @@ import {
   parseMetaAccountIds,
 } from "./meta";
 import { eachDay, rangeToIsoBounds, resolvePeriod } from "./period";
+import { chunkRange, syncWindow } from "./sync";
 import type { AdMetricRow } from "./types";
 
 const row = (over: Partial<AdMetricRow>): AdMetricRow => ({
@@ -252,5 +253,26 @@ describe("aggregate", () => {
     expect(meta).toMatchObject({ crmLeads: 2, contracts: 1, real_cpl_cents: 2000, cost_per_contract_cents: 4000 });
     expect(meta!.roas).toBeCloseTo(12.5);
     expect(google).toMatchObject({ crmLeads: 1, contracts: 0, cost_per_contract_cents: null });
+  });
+});
+
+describe("sync window", () => {
+  it("divide o histórico em blocos de 90 dias sem buracos nem sobreposição", () => {
+    const chunks = chunkRange("2026-01-01", "2026-12-31");
+    expect(chunks[0]).toEqual({ since: "2026-01-01", until: "2026-03-31" });
+    expect(chunks.at(-1)!.until).toBe("2026-12-31");
+    expect(chunks).toHaveLength(5);
+    expect(chunkRange("2026-11-01", "2026-11-01")).toEqual([{ since: "2026-11-01", until: "2026-11-01" }]);
+  });
+  it("aceita até 400 dias", () => {
+    const now = new Date("2026-11-30T15:00:00-03:00");
+    expect(syncWindow(365, now)).toEqual({ since: "2025-12-01", until: "2026-11-30" });
+    expect(syncWindow(9999, now).since).toBe("2025-10-27");
+  });
+  it("12 meses no filtro do dashboard", () => {
+    expect(resolvePeriod("12m", new Date("2026-11-30T15:00:00-03:00"))).toEqual({
+      since: "2025-12-01",
+      until: "2026-11-30",
+    });
   });
 });

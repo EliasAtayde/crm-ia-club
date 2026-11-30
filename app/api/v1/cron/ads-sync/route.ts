@@ -7,7 +7,7 @@
  *
  * Auth: `Authorization: Bearer <CRON_SECRET|INTERNAL_CRON_SECRET|INTERNAL_SECRET>`
  * (Vercel Cron envia CRON_SECRET automaticamente). Fail-closed.
- * `?days=N` (1–90) permite backfill manual.
+ * `?days=N` (1–400) permite backfill manual.
  */
 import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";

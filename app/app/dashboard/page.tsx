@@ -38,6 +38,8 @@ import { SetupPanel } from "./_components/SetupPanel";
 import { SyncButton } from "./_components/SyncButton";
 
 export const dynamic = "force-dynamic";
+// O "Sincronizar Meta agora" (server action desta página) puxa 12 meses em blocos.
+export const maxDuration = 120;
 export const metadata = { title: "Dashboard" };
 
 type PlatformFilter = "todas" | AdPlatform;
