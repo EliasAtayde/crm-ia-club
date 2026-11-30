@@ -182,4 +182,6 @@ export type AuditAction =
   | "pipeline.agent_mapping_updated"
   | "pipeline.stage_created"
   | "pipeline.stage_updated"
-  | "pipeline.stage_archived";
+  | "pipeline.stage_archived"
+  | "ads.meta_synced"
+  | "ads.google_ingested";

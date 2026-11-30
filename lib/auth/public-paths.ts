@@ -15,6 +15,8 @@ export const PUBLIC_PATHS: RegExp[] = [
   /^\/api\/v1\/health$/,
   /^\/api\/v1\/webhooks\//,
   /^\/api\/v1\/cron\//,
+  // Google Ads Script (sem sessão) — autenticado por segredo no próprio handler.
+  /^\/api\/v1\/integrations\/google-ads\/ingest$/,
   /^\/api\/internal\//,
   /^\/api\/mcp(\/.*)?$/,
   /^\/_next\//,
