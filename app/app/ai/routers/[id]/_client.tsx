@@ -590,7 +590,7 @@ function TestPanel({
               )}
             </p>
             {belowThreshold && (
-              <p className="text-xs text-amber-600">
+              <p className="text-xs text-warning-fg">
                 Confiança {(result.confidence * 100).toFixed(0)}% — abaixo do mínimo de{" "}
                 {(result.min_confidence * 100).toFixed(0)}%, cairia no atendimento padrão em produção.
               </p>

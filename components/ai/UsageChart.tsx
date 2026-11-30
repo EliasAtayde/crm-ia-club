@@ -59,8 +59,8 @@ function EmptyChart() {
 const tooltipStyle = {
   borderRadius: "8px",
   fontSize: "12px",
-  border: "1px solid hsl(var(--border))",
-  background: "hsl(var(--popover))",
+  border: "1px solid var(--border)",
+  background: "var(--popover)",
 };
 
 export function UsageChart({ payload }: Props) {

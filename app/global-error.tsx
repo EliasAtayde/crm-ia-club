@@ -29,8 +29,8 @@ export default function GlobalError({
           margin: 0,
           fontFamily:
             "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
-          background: "#fafaf9",
-          color: "#1c1917",
+          background: "#000000",
+          color: "#f7f5ef",
           minHeight: "100vh",
           display: "flex",
           alignItems: "center",
@@ -42,8 +42,8 @@ export default function GlobalError({
           style={{
             maxWidth: 480,
             width: "100%",
-            background: "white",
-            border: "1px solid #e7e5e4",
+            background: "#0a0a0a",
+            border: "1px solid #222018",
             borderRadius: 12,
             padding: "2rem",
             textAlign: "center",
@@ -52,14 +52,14 @@ export default function GlobalError({
           <h1 style={{ fontSize: "1.5rem", margin: "0 0 0.5rem", fontWeight: 600 }}>
             Algo deu errado
           </h1>
-          <p style={{ color: "#57534e", margin: "0 0 1.5rem" }}>
+          <p style={{ color: "#a8a397", margin: "0 0 1.5rem" }}>
             Tente novamente em instantes. Se persistir, contate o suporte com o ID abaixo.
           </p>
           <div
             style={{
               fontFamily: "ui-monospace, monospace",
               fontSize: "0.75rem",
-              background: "#f5f5f4",
+              background: "#141414",
               padding: "0.5rem",
               borderRadius: 6,
               marginBottom: "1rem",
@@ -81,8 +81,9 @@ export default function GlobalError({
               }}
               style={{
                 padding: "0.5rem 1rem",
-                border: "1px solid #d6d3d1",
-                background: "white",
+                border: "1px solid #3a3424",
+                background: "transparent",
+                color: "#f7f5ef",
                 borderRadius: 6,
                 cursor: "pointer",
               }}
@@ -94,9 +95,10 @@ export default function GlobalError({
               onClick={() => reset()}
               style={{
                 padding: "0.5rem 1rem",
-                border: "1px solid #1c1917",
-                background: "#1c1917",
-                color: "white",
+                border: "1px solid #f5c542",
+                background: "#f5c542",
+                color: "#000000",
+                fontWeight: 600,
                 borderRadius: 6,
                 cursor: "pointer",
               }}
