@@ -11,18 +11,22 @@ import {
   type CrmLeadLite,
   type CrmSource,
 } from "@/lib/ads/aggregate";
-import {
-  fmtCount,
-  fmtDateBr,
-  fmtInt,
-  fmtMoneyCents,
-  fmtPct,
-  fmtRoas,
-} from "@/lib/ads/format";
+import { fmtCount, fmtDateBr, fmtInt, fmtMoneyCents, fmtPct, fmtRoas } from "@/lib/ads/format";
 import { buildGoogleAdsScript } from "@/lib/ads/google";
-import { isPeriodKey, PERIODS, rangeToIsoBounds, resolvePeriod, type PeriodKey } from "@/lib/ads/period";
+import {
+  isPeriodKey,
+  PERIODS,
+  rangeToIsoBounds,
+  resolvePeriod,
+  type PeriodKey,
+} from "@/lib/ads/period";
 import { getAdsConfigStatus } from "@/lib/ads/sync";
-import { AD_PLATFORM_LABEL, AD_PLATFORMS, type AdMetricRow, type AdPlatform } from "@/lib/ads/types";
+import {
+  AD_PLATFORM_LABEL,
+  AD_PLATFORMS,
+  type AdMetricRow,
+  type AdPlatform,
+} from "@/lib/ads/types";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { env } from "@/lib/env";
@@ -149,6 +153,7 @@ export default async function DashboardPage({
     {
       label: "Contratos (pagos)",
       value: fmtInt(paidContracts),
+      accent: true,
       hint: `Custo/contrato ${fmtMoneyCents(paidContracts > 0 ? totals.spend_cents / paidContracts : null)} · ROAS ${fmtRoas(totals.spend_cents > 0 ? paidRevenue / totals.spend_cents : null)}`,
     },
   ];
@@ -157,10 +162,10 @@ export default async function DashboardPage({
     <div className="flex flex-col gap-6 p-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+          <h1 className="font-display text-4xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-sm text-muted-foreground">
-            Tráfego pago (Meta e Google) cruzado com os leads do CRM ·{" "}
-            {fmtDateBr(range.since)} a {fmtDateBr(range.until)}
+            Tráfego pago (Meta e Google) cruzado com os leads do CRM · {fmtDateBr(range.since)} a{" "}
+            {fmtDateBr(range.until)}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -216,7 +221,7 @@ export default async function DashboardPage({
       </nav>
 
       {loadError && (
-        <p className="rounded-md border border-error/40 bg-error-bg px-4 py-3 text-sm text-error-fg">
+        <p className="border-error/40 rounded-md border bg-error-bg px-4 py-3 text-sm text-error-fg">
           Não foi possível carregar parte dos dados: {loadError.message}
         </p>
       )}
@@ -232,27 +237,41 @@ export default async function DashboardPage({
         />
       )}
 
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Indicadores">
-        {kpis.map((k) => (
-          <div
-            key={k.label}
-            className={cn(
-              "rounded-lg border bg-surface p-4 shadow-xs",
-              k.accent ? "border-accent/40" : "border-border",
-            )}
-          >
-            <p className="text-xs text-muted-foreground">{k.label}</p>
-            <p className={cn("mt-1 text-2xl font-semibold tabular-nums", k.accent && "text-accent")}>
-              {k.value}
-            </p>
-            {k.hint && <p className="mt-1 text-xs text-muted-foreground">{k.hint}</p>}
-          </div>
-        ))}
+      {/* Faixa de indicadores no estilo do relatório Atayde: fio dourado com
+          brilho no topo, números condensados em gradiente metálico e selos. */}
+      <section className="glow-gold border-gold-line border-t" aria-label="Indicadores">
+        <div className="grid grid-cols-2 gap-px bg-border md:grid-cols-4">
+          {kpis.map((k) => (
+            <div key={k.label} className="bg-bg px-4 pb-6 pt-5">
+              <p
+                className={cn(
+                  "font-display text-4xl font-bold tabular-nums leading-none md:text-5xl",
+                  k.accent ? "text-gold" : "text-text",
+                )}
+              >
+                {k.value}
+              </p>
+              <p className="mt-2 text-sm text-muted-foreground">{k.label}</p>
+              {k.hint &&
+                (k.accent ? (
+                  <span className="bg-gold mt-2 inline-block rounded-sm px-2 py-0.5 text-xs font-semibold">
+                    {k.hint}
+                  </span>
+                ) : (
+                  <p className="mt-1 text-xs text-muted-foreground">{k.hint}</p>
+                ))}
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="rounded-lg border border-border bg-surface p-4 shadow-xs">
         <h2 className="mb-3 text-sm font-semibold">Investimento por dia</h2>
-        <SpendChart data={series} showMeta={plataforma !== "google"} showGoogle={plataforma !== "meta"} />
+        <SpendChart
+          data={series}
+          showMeta={plataforma !== "google"}
+          showGoogle={plataforma !== "meta"}
+        />
       </section>
 
       <section className="grid gap-6 lg:grid-cols-3">
@@ -282,7 +301,9 @@ export default async function DashboardPage({
                   <td className="px-4 py-2 text-right">{fmtInt(p.crmLeads)}</td>
                   <td className="px-4 py-2 text-right">{fmtMoneyCents(p.real_cpl_cents)}</td>
                   <td className="px-4 py-2 text-right">{fmtInt(p.contracts)}</td>
-                  <td className="px-4 py-2 text-right">{fmtMoneyCents(p.cost_per_contract_cents)}</td>
+                  <td className="px-4 py-2 text-right">
+                    {fmtMoneyCents(p.cost_per_contract_cents)}
+                  </td>
                   <td className="px-4 py-2 text-right">{fmtRoas(p.roas)}</td>
                 </tr>
               ))}
@@ -354,7 +375,9 @@ export default async function DashboardPage({
                   <td className="max-w-[22rem] truncate px-4 py-2" title={c.campaign_name}>
                     {c.campaign_name}
                   </td>
-                  <td className="px-4 py-2 text-muted-foreground">{AD_PLATFORM_LABEL[c.platform]}</td>
+                  <td className="px-4 py-2 text-muted-foreground">
+                    {AD_PLATFORM_LABEL[c.platform]}
+                  </td>
                   <td className="px-4 py-2 text-right">{fmtMoneyCents(c.spend_cents)}</td>
                   <td className="px-4 py-2 text-right">{fmtInt(c.impressions)}</td>
                   <td className="px-4 py-2 text-right">{fmtInt(c.clicks)}</td>

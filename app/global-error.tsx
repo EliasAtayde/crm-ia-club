@@ -30,7 +30,7 @@ export default function GlobalError({
           fontFamily:
             "ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
           background: "#000000",
-          color: "#f7f5ef",
+          color: "#f5efe3",
           minHeight: "100vh",
           display: "flex",
           alignItems: "center",
@@ -83,7 +83,7 @@ export default function GlobalError({
                 padding: "0.5rem 1rem",
                 border: "1px solid #3a3424",
                 background: "transparent",
-                color: "#f7f5ef",
+                color: "#f5efe3",
                 borderRadius: 6,
                 cursor: "pointer",
               }}
@@ -95,8 +95,8 @@ export default function GlobalError({
               onClick={() => reset()}
               style={{
                 padding: "0.5rem 1rem",
-                border: "1px solid #f5c542",
-                background: "#f5c542",
+                border: "1px solid #deba64",
+                background: "linear-gradient(90deg, #ba8830 0%, #deba64 55%, #f3d578 100%)",
                 color: "#000000",
                 fontWeight: 600,
                 borderRadius: 6,

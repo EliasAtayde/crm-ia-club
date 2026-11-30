@@ -119,6 +119,8 @@ const config: Config = {
         },
       },
       fontFamily: {
+        // Números grandes e títulos de painel (estilo do relatório Atayde).
+        display: ["var(--font-display)", "var(--font-atkinson)", "sans-serif"],
         sans: [
           "var(--font-atkinson)",
           "ui-sans-serif",

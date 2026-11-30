@@ -151,29 +151,31 @@
   --color-overlay: rgba(0, 0, 0, 0.72);
 
   /* Text (dark) */
-  --color-text: #f7f5ef;
-  --color-text-muted: #a8a397;
-  --color-text-subtle: #6f6b62;
+  /* Creme quente do relatório Atayde (não branco puro) */
+  --color-text: #f5efe3;
+  --color-text-muted: #ccc7bc;
+  --color-text-subtle: #8c8576;
 
   /* Borders (dark) — linhas escuras com leve calor dourado */
-  --color-border: #222018;
-  --color-border-strong: #3a3424;
+  --color-border: #2a2418;
+  --color-border-strong: #4a3e25;
 
   /* Accent — Dourado brilhante */
-  --color-accent-50:  #fffbeb;
-  --color-accent-100: #fdf1c7;
-  --color-accent-200: #fbe38e;
-  --color-accent-300: #f8d35c;
-  --color-accent-400: #f5c542;
-  --color-accent-500: #e6b325;
-  --color-accent-600: #c99a14;
-  --color-accent-700: #a37c0d;
-  --color-accent-800: #7d5f0b;
-  --color-accent-900: #5c4609;
-  --color-accent-950: #2e2304;
+  /* Dourado metálico do relatório Atayde (amostrado do layout de referência) */
+  --color-accent-50:  #fdf8ea;
+  --color-accent-100: #fbefc8;
+  --color-accent-200: #f4dd96;
+  --color-accent-300: #f3d578;
+  --color-accent-400: #deba64;
+  --color-accent-500: #c99d46;
+  --color-accent-600: #ba8830;
+  --color-accent-700: #946a22;
+  --color-accent-800: #6e4f1a;
+  --color-accent-900: #4a3512;
+  --color-accent-950: #261b09;
   --color-accent: var(--color-accent-400);
   --color-accent-fg: #000000;
-  --color-accent-soft: rgba(245, 197, 66, 0.14);
+  --color-accent-soft: rgba(222, 186, 100, 0.14);
   --color-accent-hover: var(--color-accent-300);
 
   /* Neutrals (dark) */
@@ -193,9 +195,9 @@
   --color-success: #4ade80;
   --color-success-bg: rgba(74, 222, 128, 0.14);
   --color-success-fg: #86efac;
-  --color-warning: #f5c542;
-  --color-warning-bg: rgba(245, 197, 66, 0.16);
-  --color-warning-fg: #fbe38e;
+  --color-warning: #f3d578;
+  --color-warning-bg: rgba(222, 186, 100, 0.16);
+  --color-warning-fg: #f4dd96;
   --color-error: #f87171;
   --color-error-bg: rgba(248, 113, 113, 0.14);
   --color-error-fg: #fca5a5;
@@ -205,10 +207,10 @@
 
   /* Shadows — profundas + brilho dourado sutil */
   --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.60);
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.70), 0 0 0 1px rgba(245, 197, 66, 0.04);
-  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(245, 197, 66, 0.06);
-  --shadow-lg: 0 12px 32px -6px rgba(0, 0, 0, 0.80), 0 0 24px -8px rgba(245, 197, 66, 0.12);
-  --shadow-xl: 0 24px 48px -12px rgba(0, 0, 0, 0.85), 0 0 32px -8px rgba(245, 197, 66, 0.16);
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.70), 0 0 0 1px rgba(222, 186, 100, 0.04);
+  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(222, 186, 100, 0.06);
+  --shadow-lg: 0 12px 32px -6px rgba(0, 0, 0, 0.80), 0 0 24px -8px rgba(222, 186, 100, 0.12);
+  --shadow-xl: 0 24px 48px -12px rgba(0, 0, 0, 0.85), 0 0 32px -8px rgba(222, 186, 100, 0.16);
 
   /* shadcn-compat aliases */
   --background: var(--color-bg);
@@ -360,5 +362,50 @@
        Ele dura os PULSE_MS inteiros (useBoard.ts), NÃO os 320ms da animação:
        a diferença entre os dois números é deliberada e está explicada lá. */
     border-color: var(--color-accent);
+  }
+}
+
+/* ---- Dourado metálico Atayde (relatório de referência) ---------------------
+   Três peças, iguais às do relatório:
+   - números grandes: gradiente VERTICAL (luz em cima, ouro velho embaixo);
+   - selos/botões/item ativo: gradiente HORIZONTAL, texto preto;
+   - linhas: fio dourado com brilho sutil.
+   Só no tema escuro — no claro os tokens sólidos continuam valendo. */
+:root {
+  --gold-gradient-v: linear-gradient(180deg, #f4dd96 0%, #deba64 50%, #c69942 100%);
+  --gold-gradient-h: linear-gradient(90deg, #ba8830 0%, #deba64 55%, #f3d578 100%);
+  --gold-line: #e8ce84;
+  --gold-glow: 0 0 12px rgba(232, 206, 132, 0.35);
+}
+
+[data-theme="dark"] .bg-accent {
+  background-image: var(--gold-gradient-h);
+}
+[data-theme="dark"] .bg-accent:hover {
+  filter: brightness(1.06);
+}
+
+@layer utilities {
+  .text-gold {
+    color: var(--color-accent);
+  }
+  [data-theme="dark"] .text-gold {
+    background-image: var(--gold-gradient-v);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .bg-gold {
+    background-color: var(--color-accent);
+    color: var(--color-accent-fg);
+  }
+  [data-theme="dark"] .bg-gold {
+    background-image: var(--gold-gradient-h);
+  }
+  .border-gold-line {
+    border-color: var(--gold-line);
+  }
+  [data-theme="dark"] .glow-gold {
+    box-shadow: var(--gold-glow);
   }
 }
