@@ -39,7 +39,7 @@ export function DoneClient({ recap }: { recap: Recap }) {
                 aria-hidden
                 className={
                   "inline-block h-2 w-2 rounded-full " +
-                  (done ? "bg-emerald-500" : "bg-muted-foreground/30")
+                  (done ? "bg-accent" : "bg-muted-foreground/30")
                 }
               />
               <span className={done ? "" : "text-muted-foreground"}>

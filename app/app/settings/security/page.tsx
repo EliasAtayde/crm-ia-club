@@ -19,9 +19,9 @@ export default async function SecurityPage() {
         <h2 className="text-sm font-semibold">MFA (TOTP)</h2>
         <p className="text-sm">
           {enrolled ? (
-            <span className="text-green-600">Ativado.</span>
+            <span className="text-success-fg">Ativado.</span>
           ) : (
-            <span className="text-amber-600">Não ativado.</span>
+            <span className="text-warning-fg">Não ativado.</span>
           )}
         </p>
         {!enrolled && (
