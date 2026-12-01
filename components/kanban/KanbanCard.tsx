@@ -9,6 +9,7 @@ import { NextActionSlot } from "./NextActionSlot";
 import { ReactivationSlot } from "./ReactivationSlot";
 import { ScoreSlot } from "./ScoreSlot";
 import { OwnerBadge } from "./OwnerBadge";
+import { TalkToLeadButton } from "./TalkToLeadButton";
 
 interface KanbanCardProps {
   /** O que o card mostra — explicitamente NÃO é a linha do banco. */
@@ -162,7 +163,10 @@ export function KanbanCard({
                 </button>
               </h3>
             </div>
-            <KanbanCardActions lead={lead} pipelineId={pipelineId} />
+            <div className="flex shrink-0 items-center">
+              {lead.contact_id && <TalkToLeadButton leadId={lead.id} />}
+              <KanbanCardActions lead={lead} pipelineId={pipelineId} />
+            </div>
           </div>
 
           {/* ② valor — altura reservada mesmo sem valor, senão o card encolhe. */}
