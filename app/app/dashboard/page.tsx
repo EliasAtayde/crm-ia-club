@@ -197,10 +197,10 @@ export default async function DashboardPage({
   ];
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex flex-col gap-4 md:gap-6 md:p-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-4xl font-bold tracking-tight">Dashboard</h1>
+          <h1 className="font-display text-3xl font-bold tracking-tight md:text-4xl">Dashboard</h1>
           <p className="text-sm text-muted-foreground">
             Tráfego pago (Meta e Google) cruzado com os leads do CRM · {fmtDateBr(range.since)} a{" "}
             {fmtDateBr(range.until)}
@@ -280,10 +280,10 @@ export default async function DashboardPage({
       <section className="glow-gold border-gold-line border-t" aria-label="Indicadores">
         <div className="grid grid-cols-2 gap-px bg-border md:grid-cols-4">
           {kpis.map((k) => (
-            <div key={k.label} className="bg-bg px-4 pb-6 pt-5">
+            <div key={k.label} className="min-w-0 bg-bg px-3 pb-5 pt-4 sm:px-4 sm:pb-6 sm:pt-5">
               <p
                 className={cn(
-                  "font-display text-4xl font-bold tabular-nums leading-none md:text-5xl",
+                  "font-display text-[1.7rem] font-bold tabular-nums leading-none sm:text-4xl md:text-5xl",
                   k.accent ? "text-gold" : "text-text",
                 )}
               >
