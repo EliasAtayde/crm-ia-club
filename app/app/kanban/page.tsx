@@ -17,7 +17,7 @@ export default async function KanbanPickerPage() {
   const list = pipelines ?? [];
 
   return (
-    <div className="flex h-full flex-col gap-4 p-6">
+    <div className="flex h-full flex-col gap-4 md:p-6">
       <header className="flex items-center gap-3">
         <Kanban size={28} className="text-muted-foreground" weight="duotone" />
         <h1 className="text-2xl font-semibold tracking-tight">Pipelines</h1>

@@ -39,7 +39,18 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/app/settings", label: "Configurações", icon: Gear },
 ];
 
-export function Sidebar({ collapsed }: { collapsed: boolean }) {
+export function Sidebar({
+  collapsed: collapsedProp,
+  variant = "desktop",
+  onNavigate,
+}: {
+  collapsed: boolean;
+  /** desktop = barra fixa (md+); mobile = conteúdo da gaveta do celular. */
+  variant?: "desktop" | "mobile";
+  onNavigate?: () => void;
+}) {
+  const isMobile = variant === "mobile";
+  const collapsed = isMobile ? false : collapsedProp;
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
   const canLgpd = usePermission("lgpd.execute_redact");
@@ -55,8 +66,10 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
   return (
     <aside
       className={cn(
-        "fixed inset-y-0 left-0 z-30 flex flex-col border-r bg-card transition-[width] duration-200",
-        collapsed ? "w-16" : "w-60",
+        isMobile
+          ? "flex h-full w-full flex-col bg-card"
+          : "fixed inset-y-0 left-0 z-30 hidden flex-col border-r bg-card transition-[width] duration-200 md:flex",
+        !isMobile && (collapsed ? "w-16" : "w-60"),
       )}
     >
       <div className={cn("flex items-center border-b px-4 h-14", collapsed ? "justify-center" : "justify-start")}>
@@ -83,7 +96,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
           </span>
         )}
       </div>
-      <nav className="flex-1 space-y-1 p-2" aria-label="Navegação principal">
+      <nav className="flex-1 space-y-1 overflow-y-auto p-2" aria-label="Navegação principal">
         {NAV_ITEMS.filter((item) => {
           if (item.permission === "lgpd.execute_redact") return canLgpd;
           if (item.permission === "ai.agents.view") return canAiAgents;
@@ -102,8 +115,10 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
               href={item.href}
               title={collapsed ? item.label : undefined}
               aria-current={isActive ? "page" : undefined}
+              onClick={onNavigate}
               className={cn(
                 "relative flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors",
+                isMobile && "py-2.5",
                 isActive ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
                 collapsed && "justify-center px-2",
               )}
@@ -119,7 +134,7 @@ export function Sidebar({ collapsed }: { collapsed: boolean }) {
           );
         })}
       </nav>
-      <div className="border-t p-2">
+      <div className={cn("border-t p-2", isMobile && "hidden")}>
         <button
           type="button"
           onClick={() => startTransition(() => toggleSidebar(collapsed))}
