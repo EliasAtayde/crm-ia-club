@@ -237,6 +237,12 @@ describe("aggregate", () => {
   it("cruza com o CRM pela tag de origem", () => {
     expect(leadSource(["urgente", "google_ads"])).toBe("google_ads");
     expect(leadSource(null)).toBe("outros");
+    // tag genérica de tráfego pago, sem plataforma
+    expect(leadSource(["trafego", "multipropriedade"])).toBe("trafego");
+    // plataforma marcada vence a tag genérica
+    expect(leadSource(["trafego", "google_ads"])).toBe("google_ads");
+    // tráfego vence orgânico quando as duas aparecem
+    expect(leadSource(["organico", "trafego"])).toBe("trafego");
     const lead = (tags: string[], value = 0) => ({
       tags,
       status: "won",

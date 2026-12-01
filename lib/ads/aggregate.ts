@@ -102,12 +102,18 @@ export function byCampaign(rows: AdMetricRow[]): CampaignSummary[] {
 // Cruzamento com o CRM
 // ---------------------------------------------------------------------------
 
-export const CRM_SOURCE_TAGS = ["meta_ads", "google_ads", "organico", "indicacao"] as const;
+/**
+ * Ordem = prioridade. `trafego` é o lead pago sem plataforma marcada (tag
+ * genérica usada no funil); fica depois das plataformas para não roubar
+ * leads que também têm meta_ads/google_ads.
+ */
+export const CRM_SOURCE_TAGS = ["meta_ads", "google_ads", "trafego", "organico", "indicacao"] as const;
 export type CrmSource = (typeof CRM_SOURCE_TAGS)[number] | "outros";
 
 export const CRM_SOURCE_LABEL: Record<CrmSource, string> = {
   meta_ads: "Meta Ads",
   google_ads: "Google Ads",
+  trafego: "Tráfego (plataforma não marcada)",
   organico: "Orgânico",
   indicacao: "Indicação",
   outros: "Sem origem",
@@ -137,7 +143,7 @@ export interface CrmCross {
 }
 
 function emptyBySource(): Record<CrmSource, number> {
-  return { meta_ads: 0, google_ads: 0, organico: 0, indicacao: 0, outros: 0 };
+  return { meta_ads: 0, google_ads: 0, trafego: 0, organico: 0, indicacao: 0, outros: 0 };
 }
 
 /**

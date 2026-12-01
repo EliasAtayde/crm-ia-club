@@ -101,12 +101,19 @@ export default async function DashboardPage({
       .gte("closed_at", fromIso)
       .lt("closed_at", toIso)
       .range(0, 9_999),
-    supabase
-      .from("ad_campaign_daily_metrics")
-      .select("platform,synced_at")
-      .eq("organization_id", org.orgId)
-      .order("synced_at", { ascending: false })
-      .limit(50),
+    // Último sync por plataforma (consulta separada: um limite global faria a
+    // plataforma sincronizada por último esconder a outra como "sem dados").
+    Promise.all(
+      AD_PLATFORMS.map((platform) =>
+        supabase
+          .from("ad_campaign_daily_metrics")
+          .select("platform,synced_at")
+          .eq("organization_id", org.orgId)
+          .eq("platform", platform)
+          .order("synced_at", { ascending: false })
+          .limit(1),
+      ),
+    ),
   ]);
 
   const allRows = (adsRes.data ?? []) as AdMetricRow[];
@@ -121,14 +128,24 @@ export default async function DashboardPage({
   const platforms = platformSummaries(allRows, crm).filter(
     (p) => plataforma === "todas" || p.platform === plataforma,
   );
-  const paidCrmLeads = platforms.reduce((s, p) => s + p.crmLeads, 0);
-  const paidContracts = platforms.reduce((s, p) => s + p.contracts, 0);
-  const paidRevenue = platforms.reduce((s, p) => s + p.revenue_cents, 0);
+  // Leads com a tag genérica "trafego" são pagos mas sem plataforma marcada:
+  // entram no total pago só na visão "todas" (não dá para atribuir a Meta/Google).
+  const untagged = plataforma === "todas";
+  const paidCrmLeads =
+    platforms.reduce((s, p) => s + p.crmLeads, 0) + (untagged ? crm.leadsBySource.trafego : 0);
+  const paidContracts =
+    platforms.reduce((s, p) => s + p.contracts, 0) + (untagged ? crm.contractsBySource.trafego : 0);
+  const paidRevenue =
+    platforms.reduce((s, p) => s + p.revenue_cents, 0) +
+    (untagged ? crm.revenueCentsBySource.trafego : 0);
   const campaigns = byCampaign(rows);
   const series = dailySpend(rows, range);
 
   const lastSync: Partial<Record<AdPlatform, string>> = {};
-  for (const r of (lastSyncRes.data ?? []) as { platform: AdPlatform; synced_at: string }[]) {
+  for (const r of lastSyncRes.flatMap((res) => res.data ?? []) as {
+    platform: AdPlatform;
+    synced_at: string;
+  }[]) {
     lastSync[r.platform] ??= r.synced_at;
   }
   const hasAnyData = allRows.length > 0 || Object.keys(lastSync).length > 0;
@@ -343,7 +360,7 @@ export default async function DashboardPage({
             })}
           </ul>
           <p className="border-t border-border px-4 py-2 text-xs text-muted-foreground">
-            Origem pela tag do lead (meta_ads, google_ads, organico, indicacao).
+            Origem pela tag do lead (meta_ads, google_ads, trafego, organico, indicacao). "Tráfego" conta como pago no total, mas não entra no CPL de cada plataforma.
           </p>
         </div>
       </section>
