@@ -8,6 +8,7 @@ import { LeadFieldsForm } from "./LeadFieldsForm";
 import { ScoreSlot } from "./ScoreSlot";
 import { LeadTimeline } from "./LeadTimeline";
 import { OwnerBadge } from "./OwnerBadge";
+import { TalkToLeadButton } from "./TalkToLeadButton";
 import { resolveLeadOwner } from "@/lib/kanban/owner";
 
 interface Props {
@@ -73,6 +74,7 @@ export function LeadDossier({
       >
         <SheetHeader className="pb-3">
           <SheetTitle className="text-base leading-6">{lead.title}</SheetTitle>
+          {lead.contact_id && <TalkToLeadButton leadId={lead.id} variant="full" className="mt-2 w-full" />}
         </SheetHeader>
 
         {/* ① cabeçalho vivo */}
