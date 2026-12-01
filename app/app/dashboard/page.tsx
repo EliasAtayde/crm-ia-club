@@ -152,28 +152,47 @@ export default async function DashboardPage({
   const ingestUrl = `${env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "")}/api/v1/integrations/google-ads/ingest`;
   const loadError = adsRes.error ?? createdRes.error ?? wonRes.error;
 
+  // Contratos: total fechado no período (todas as origens), com a divisão por
+  // origem como legenda. "Pagos" = Meta + Google + tráfego sem plataforma.
+  const c = crm.contractsBySource;
+  const contractLegend = [
+    [paidContracts, paidContracts === 1 ? "pago" : "pagos"],
+    [c.organico, c.organico === 1 ? "orgânico" : "orgânicos"],
+    [c.indicacao, "indicação"],
+    [c.outros, "sem origem"],
+  ]
+    .filter(([n]) => Number(n) > 0)
+    .map(([n, label]) => `${fmtInt(Number(n))} ${label}`)
+    .join(" · ");
+  const roasPaid = totals.spend_cents > 0 ? paidRevenue / totals.spend_cents : null;
+
   const kpis: { label: string; value: string; hint?: string; accent?: boolean }[] = [
     { label: "Investimento", value: fmtMoneyCents(totals.spend_cents), accent: true },
+    {
+      label: "Faturamento",
+      value: fmtMoneyCents(crm.totalRevenueCents),
+      accent: true,
+      hint: `${fmtMoneyCents(paidRevenue)} do tráfego · ROAS ${fmtRoas(roasPaid)}`,
+    },
+    {
+      label: "Leads no CRM (pagos)",
+      value: fmtInt(paidCrmLeads),
+      hint: `CPL real ${fmtMoneyCents(paidCrmLeads > 0 ? totals.spend_cents / paidCrmLeads : null)} · ${fmtMoneyCents(paidContracts > 0 ? totals.spend_cents / paidContracts : null)}/contrato`,
+      accent: true,
+    },
+    {
+      label: "Contratos fechados",
+      value: fmtInt(crm.totalContracts),
+      accent: true,
+      hint: contractLegend || "nenhum no período",
+    },
     { label: "Impressões", value: fmtInt(totals.impressions) },
     { label: "Cliques", value: fmtInt(totals.clicks), hint: `CTR ${fmtPct(d.ctr)}` },
     { label: "CPC médio", value: fmtMoneyCents(d.cpc_cents) },
     {
-      label: "Resultados (plataforma)",
-      value: fmtCount(d.results),
-      hint: `${fmtCount(totals.leads)} leads · ${fmtCount(totals.conversations)} conversas`,
-    },
-    { label: "Custo por resultado", value: fmtMoneyCents(d.cost_per_result_cents) },
-    {
-      label: "Leads no CRM (pagos)",
-      value: fmtInt(paidCrmLeads),
-      hint: `CPL real ${fmtMoneyCents(paidCrmLeads > 0 ? totals.spend_cents / paidCrmLeads : null)}`,
-      accent: true,
-    },
-    {
-      label: "Contratos (pagos)",
-      value: fmtInt(paidContracts),
-      accent: true,
-      hint: `Custo/contrato ${fmtMoneyCents(paidContracts > 0 ? totals.spend_cents / paidContracts : null)} · ROAS ${fmtRoas(totals.spend_cents > 0 ? paidRevenue / totals.spend_cents : null)}`,
+      label: "Custo por resultado",
+      value: fmtMoneyCents(d.cost_per_result_cents),
+      hint: `${fmtCount(d.results)} resultados · ${fmtCount(totals.leads)} leads · ${fmtCount(totals.conversations)} conversas`,
     },
   ];
 
