@@ -14,7 +14,7 @@ export function TopBar({ onOpenMenu }: { onOpenMenu?: () => void }) {
             type="button"
             onClick={onOpenMenu}
             aria-label="Abrir menu"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-foreground hover:bg-accent/50 md:hidden"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-foreground hover:bg-accent/50 lg:hidden"
           >
             <List size={20} weight="bold" aria-hidden />
           </button>

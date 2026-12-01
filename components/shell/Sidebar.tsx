@@ -45,7 +45,7 @@ export function Sidebar({
   onNavigate,
 }: {
   collapsed: boolean;
-  /** desktop = barra fixa (md+); mobile = conteúdo da gaveta do celular. */
+  /** desktop = barra fixa (lg+); mobile = conteúdo da gaveta do celular. */
   variant?: "desktop" | "mobile";
   onNavigate?: () => void;
 }) {
@@ -68,7 +68,7 @@ export function Sidebar({
       className={cn(
         isMobile
           ? "flex h-full w-full flex-col bg-card"
-          : "fixed inset-y-0 left-0 z-30 hidden flex-col border-r bg-card transition-[width] duration-200 md:flex",
+          : "fixed inset-y-0 left-0 z-30 hidden flex-col border-r bg-card transition-[width] duration-200 lg:flex",
         !isMobile && (collapsed ? "w-16" : "w-60"),
       )}
     >
