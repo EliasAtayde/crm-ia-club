@@ -12,7 +12,7 @@ interface AppShellProps {
 }
 
 /**
- * Casca do app. No desktop (md+), barra lateral fixa; no celular e tablet em
+ * Casca do app. No desktop (lg+, 1024px), barra lateral fixa; no celular e tablet em
  * pé, a barra some e vira uma gaveta aberta pelo botão de menu do topo — sem
  * isso a barra de 240px ocupava mais da metade da tela do celular.
  */
@@ -29,7 +29,7 @@ export function AppShell({ sidebarCollapsed, children }: AppShellProps) {
     <div className="flex min-h-screen w-full bg-background">
       <Sidebar collapsed={sidebarCollapsed} />
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-        <SheetContent side="left" className="w-72 max-w-[85vw] p-0 md:hidden">
+        <SheetContent side="left" className="w-72 max-w-[85vw] p-0 lg:hidden">
           <SheetTitle className="sr-only">Menu</SheetTitle>
           <Sidebar collapsed={false} variant="mobile" onNavigate={() => setMobileOpen(false)} />
         </SheetContent>
@@ -37,7 +37,7 @@ export function AppShell({ sidebarCollapsed, children }: AppShellProps) {
       <div
         className={cn(
           "flex min-h-screen min-w-0 flex-1 flex-col transition-[margin] duration-200",
-          sidebarCollapsed ? "md:ml-16" : "md:ml-60",
+          sidebarCollapsed ? "lg:ml-16" : "lg:ml-60",
         )}
       >
         <TopBar onOpenMenu={() => setMobileOpen(true)} />

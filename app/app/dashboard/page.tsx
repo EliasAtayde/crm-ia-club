@@ -278,12 +278,12 @@ export default async function DashboardPage({
       {/* Faixa de indicadores no estilo do relatório Atayde: fio dourado com
           brilho no topo, números condensados em gradiente metálico e selos. */}
       <section className="glow-gold border-gold-line border-t" aria-label="Indicadores">
-        <div className="grid grid-cols-2 gap-px bg-border md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-px bg-border lg:grid-cols-4">
           {kpis.map((k) => (
             <div key={k.label} className="min-w-0 bg-bg px-3 pb-5 pt-4 sm:px-4 sm:pb-6 sm:pt-5">
               <p
                 className={cn(
-                  "font-display text-[1.7rem] font-bold tabular-nums leading-none sm:text-4xl md:text-5xl",
+                  "font-display text-[1.7rem] font-bold tabular-nums leading-none sm:text-4xl xl:text-5xl",
                   k.accent ? "text-gold" : "text-text",
                 )}
               >
