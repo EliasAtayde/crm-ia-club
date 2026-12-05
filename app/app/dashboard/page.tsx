@@ -39,6 +39,7 @@ import { SpendChart } from "./_components/SpendChart";
 import { InstagramSection } from "./_components/InstagramSection";
 import { SetupPanel } from "./_components/SetupPanel";
 import { SyncButton } from "./_components/SyncButton";
+import { GoogleAdsRefreshButton, googleScriptsUrl } from "./_components/GoogleAdsRefreshButton";
 
 export const dynamic = "force-dynamic";
 // O "Sincronizar Meta agora" (server action desta página) puxa 12 meses em blocos.
@@ -233,6 +234,9 @@ export default async function DashboardPage({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {canSync && isConfiguredOrg && config.meta.configured && <SyncButton />}
+          {canSync && isConfiguredOrg && config.google.configured && (
+            <GoogleAdsRefreshButton href={googleScriptsUrl(env.GOOGLE_ADS_SCRIPTS_URL)} />
+          )}
         </div>
       </header>
 
