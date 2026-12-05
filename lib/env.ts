@@ -161,6 +161,12 @@ const schema = z.object({
   // Segredo do Google Ads Script → POST /api/v1/integrations/google-ads/ingest.
   // Mín. 32 caracteres (validado no uso). Gerar: openssl rand -hex 32
   GOOGLE_ADS_INGEST_SECRET: z.string().optional().default(""),
+  // Instagram orgânico (migration 0088). Token de System User com
+  // instagram_basic + instagram_manage_insights + pages_read_engagement +
+  // pages_show_list. Vazio → reaproveita META_ADS_ACCESS_TOKEN.
+  INSTAGRAM_ACCESS_TOKEN: z.string().optional().default(""),
+  // IDs das contas de Instagram (opcional). Vazio → descobre pelas Páginas do token.
+  INSTAGRAM_ACCOUNT_IDS: z.string().optional().default(""),
 });
 
 let parsed = schema.safeParse(process.env);
