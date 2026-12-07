@@ -21,6 +21,8 @@ import {
   type PeriodKey,
 } from "@/lib/ads/period";
 import { getAdsConfigStatus } from "@/lib/ads/sync";
+import { igTotals, type IgDailyLite, type IgMediaLite } from "@/lib/instagram/aggregate";
+import { getInstagramConfigStatus } from "@/lib/instagram/sync";
 import {
   AD_PLATFORM_LABEL,
   AD_PLATFORMS,
@@ -34,8 +36,10 @@ import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 
 import { SpendChart } from "./_components/SpendChart";
+import { InstagramSection } from "./_components/InstagramSection";
 import { SetupPanel } from "./_components/SetupPanel";
 import { SyncButton } from "./_components/SyncButton";
+import { GoogleAdsRefreshButton, googleScriptsUrl } from "./_components/GoogleAdsRefreshButton";
 
 export const dynamic = "force-dynamic";
 // O "Sincronizar Meta agora" (server action desta página) puxa 12 meses em blocos.
@@ -76,7 +80,7 @@ export default async function DashboardPage({
 
   // RLS já isola o tenant; o filtro explícito por org segue a doutrina e cobre
   // usuário com mais de uma organização.
-  const [adsRes, createdRes, wonRes, lastSyncRes] = await Promise.all([
+  const [adsRes, createdRes, wonRes, lastSyncRes, igDailyRes, igMediaRes] = await Promise.all([
     supabase
       .from("ad_campaign_daily_metrics")
       .select(
@@ -114,7 +118,29 @@ export default async function DashboardPage({
           .limit(1),
       ),
     ),
+    supabase
+      .from("instagram_account_daily")
+      .select(
+        "ig_user_id,username,date,followers_count,reach,views,profile_views,website_clicks,accounts_engaged,total_interactions",
+      )
+      .eq("organization_id", org.orgId)
+      .gte("date", range.since)
+      .lte("date", range.until)
+      .range(0, 4_999),
+    supabase
+      .from("instagram_media")
+      .select(
+        "media_id,media_type,media_product_type,caption,permalink,thumbnail_url,posted_at,like_count,comments_count,reach,views,saved,shares,total_interactions",
+      )
+      .eq("organization_id", org.orgId)
+      .gte("posted_at", fromIso)
+      .lt("posted_at", toIso)
+      .order("posted_at", { ascending: false })
+      .limit(200),
   ]);
+  const igDaily = (igDailyRes.data ?? []) as IgDailyLite[];
+  const igMedia = (igMediaRes.data ?? []) as IgMediaLite[];
+  const igConfig = getInstagramConfigStatus();
 
   const allRows = (adsRes.data ?? []) as AdMetricRow[];
   const rows = plataforma === "todas" ? allRows : allRows.filter((r) => r.platform === plataforma);
@@ -208,6 +234,9 @@ export default async function DashboardPage({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {canSync && isConfiguredOrg && config.meta.configured && <SyncButton />}
+          {canSync && isConfiguredOrg && config.google.configured && (
+            <GoogleAdsRefreshButton href={googleScriptsUrl(env.GOOGLE_ADS_SCRIPTS_URL)} />
+          )}
         </div>
       </header>
 
@@ -302,6 +331,17 @@ export default async function DashboardPage({
           ))}
         </div>
       </section>
+
+      {plataforma === "todas" && (
+        <InstagramSection
+          totals={igDaily.length > 0 ? igTotals(igDaily) : null}
+          media={igMedia}
+          crmLeads={crm.leadsBySource.organico}
+          crmContracts={crm.contractsBySource.organico}
+          canSync={canSync}
+          configured={igConfig.configured && igConfig.organizationId === org.orgId}
+        />
+      )}
 
       <section className="rounded-lg border border-border bg-surface p-4 shadow-xs">
         <h2 className="mb-3 text-sm font-semibold">Investimento por dia</h2>

@@ -11,6 +11,7 @@ import { getAdsConfigStatus, syncMetaAds } from "@/lib/ads/sync";
 import { audit } from "@/lib/audit";
 import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
+import { getInstagramConfigStatus, MAX_IG_DAYS, syncInstagram } from "@/lib/instagram/sync";
 
 export type SyncNowResult =
   | { ok: true; rows: number; warnings: string[] }
@@ -48,5 +49,44 @@ export async function syncAdsNow(): Promise<SyncNowResult> {
     ok: true,
     rows: result.rows,
     warnings: result.errors.map((e) => `${e.accountId}: ${e.message}`),
+  };
+}
+
+export type IgSyncNowResult =
+  | { ok: true; accounts: string[]; media: number; warnings: string[] }
+  | { ok: false; message: string };
+
+/** "Sincronizar Instagram": últimos 30 dias da conta + 50 posts recentes. */
+export async function syncInstagramNow(): Promise<IgSyncNowResult> {
+  const user = await requireAuth();
+  const org = await resolveActiveOrg(user);
+  if (!org || ROLE_RANK[org.role] < ROLE_RANK.manager) {
+    return { ok: false, message: "Só gestores e admins podem sincronizar." };
+  }
+  const status = getInstagramConfigStatus();
+  if (status.organizationId !== org.orgId) {
+    return { ok: false, message: "As credenciais do Instagram não pertencem a esta organização." };
+  }
+  if (!status.configured) {
+    return { ok: false, message: "Instagram ainda não está configurado." };
+  }
+  const result = await syncInstagram(MAX_IG_DAYS);
+  void audit({
+    action: "instagram.synced",
+    actorUserId: user.id,
+    organizationId: org.orgId,
+    resourceType: "instagram_account_daily",
+    metadata: { trigger: "manual", accounts: result.accounts, days: result.days, media: result.media, errors: result.errors },
+  });
+  revalidatePath("/app/dashboard");
+  const warnings = result.errors.map((e) => `${e.scope}: ${e.message}`);
+  if (result.days === 0 && result.media === 0) {
+    return { ok: false, message: warnings[0] ?? "Nada foi sincronizado." };
+  }
+  return {
+    ok: true,
+    accounts: result.accounts.map((a) => (a.username ? `@${a.username}` : a.id)),
+    media: result.media,
+    warnings: warnings.slice(0, 3),
   };
 }

@@ -8,6 +8,7 @@
  */
 
 export {
+  ArrowSquareOut,
   List,
   // navigation (inbox icon = Tray in Phosphor)
   Tray as Inbox,

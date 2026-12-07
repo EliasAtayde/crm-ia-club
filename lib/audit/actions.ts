@@ -184,4 +184,5 @@ export type AuditAction =
   | "pipeline.stage_updated"
   | "pipeline.stage_archived"
   | "ads.meta_synced"
-  | "ads.google_ingested";
+  | "ads.google_ingested"
+  | "instagram.synced";
