@@ -17,7 +17,7 @@ import {
   mapMetaInsight,
   parseMetaAccountIds,
 } from "./meta";
-import { eachDay, rangeToIsoBounds, resolvePeriod } from "./period";
+import { eachDay, monthRange, parseCustomRange, rangeToIsoBounds, resolvePeriod, shiftMonth } from "./period";
 import { chunkRange, syncWindow } from "./sync";
 import type { AdMetricRow } from "./types";
 
@@ -199,6 +199,25 @@ describe("period", () => {
       toIso: "2026-11-02T03:00:00.000Z",
     });
     expect(eachDay({ since: "2026-10-30", until: "2026-11-02" })).toHaveLength(4);
+  });
+  it("valida o período personalizado do calendário", () => {
+    expect(parseCustomRange("2026-11-01", "2026-11-15", now)).toEqual({ since: "2026-11-01", until: "2026-11-15" });
+    // invertido é trocado
+    expect(parseCustomRange("2026-11-15", "2026-11-01", now)).toEqual({ since: "2026-11-01", until: "2026-11-15" });
+    // futuro é cortado em hoje
+    expect(parseCustomRange("2026-11-20", "2027-02-01", now)).toEqual({ since: "2026-11-20", until: "2026-11-30" });
+    // limitado a 400 dias
+    expect(parseCustomRange("2020-01-01", "2026-11-30", now)?.since).toBe("2025-10-27");
+    // inválidos
+    expect(parseCustomRange("2026-02-30", "2026-03-01", now)).toBeNull();
+    expect(parseCustomRange("ontem", "2026-03-01", now)).toBeNull();
+    expect(parseCustomRange(undefined, undefined, now)).toBeNull();
+  });
+  it("calcula mês da agenda e navega entre meses", () => {
+    expect(monthRange("2026-02-10")).toEqual({ since: "2026-02-01", until: "2026-02-28" });
+    expect(monthRange("2026-12-31")).toEqual({ since: "2026-12-01", until: "2026-12-31" });
+    expect(shiftMonth("2026-12-01", 1)).toBe("2027-01-01");
+    expect(shiftMonth("2026-01-01", -1)).toBe("2025-12-01");
   });
 });
 

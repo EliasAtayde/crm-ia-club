@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Button } from "@/components/ui/button";
 import {
   byCampaign,
   crossCrm,
@@ -15,9 +16,14 @@ import { fmtCount, fmtDateBr, fmtInt, fmtMoneyCents, fmtPct, fmtRoas } from "@/l
 import { buildGoogleAdsScript } from "@/lib/ads/google";
 import {
   isPeriodKey,
+  monthRange,
+  parseCustomRange,
   PERIODS,
   rangeToIsoBounds,
   resolvePeriod,
+  shiftMonth,
+  ymdInSaoPaulo,
+  type DateRange,
   type PeriodKey,
 } from "@/lib/ads/period";
 import { getAdsConfigStatus } from "@/lib/ads/sync";
@@ -31,8 +37,13 @@ import { requireAuth, resolveActiveOrg } from "@/lib/auth/server";
 import { ROLE_RANK } from "@/lib/auth/types";
 import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
+import { CalendarDots } from "@/lib/ui/icons";
 import { cn } from "@/lib/utils";
 
+import { AgendaCalendar, type AgendaMeeting } from "./_components/AgendaCalendar";
+import { AgendaRefreshButton } from "./_components/AgendaRefreshButton";
+import { CustomRangePicker } from "./_components/CustomRangePicker";
+import { GoogleRefreshButton, GoogleScriptsLink } from "./_components/GoogleRefreshButton";
 import { SpendChart } from "./_components/SpendChart";
 import { SetupPanel } from "./_components/SetupPanel";
 import { SyncButton } from "./_components/SyncButton";
@@ -48,8 +59,50 @@ function isPlatformFilter(v: unknown): v is PlatformFilter {
   return v === "todas" || v === "meta" || v === "google";
 }
 
-function hrefWith(periodo: PeriodKey, plataforma: PlatformFilter): string {
-  return `/app/dashboard?periodo=${periodo}&plataforma=${plataforma}`;
+interface HrefState {
+  periodo: PeriodKey;
+  plataforma: PlatformFilter;
+  range: DateRange;
+  agenda: string;
+}
+
+function hrefWith(st: HrefState, patch: Partial<HrefState> = {}): string {
+  const next = { ...st, ...patch };
+  const q = new URLSearchParams({ periodo: next.periodo, plataforma: next.plataforma });
+  if (next.periodo === "personalizado") {
+    q.set("de", next.range.since);
+    q.set("ate", next.range.until);
+  }
+  q.set("agenda", next.agenda.slice(0, 7));
+  return `/app/dashboard?${q.toString()}`;
+}
+
+/** "2026-12" → "2026-12-01"; qualquer outra coisa → null. */
+function parseAgendaMonth(v: unknown): string | null {
+  return typeof v === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(v) ? `${v}-01` : null;
+}
+
+/** ISO → { date, time } no fuso de Brasília; aceita também "YYYY-MM-DD". */
+function splitSaoPaulo(raw: string): { date: string; time: string | null } | null {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return { date: raw, time: null };
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return null;
+  const time = new Intl.DateTimeFormat("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(d);
+  return { date: ymdInSaoPaulo(d), time };
+}
+
+function countByDay(rows: { at: string | null }[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const r of rows) {
+    if (!r.at) continue;
+    const day = ymdInSaoPaulo(new Date(r.at));
+    out[day] = (out[day] ?? 0) + 1;
+  }
+  return out;
 }
 
 export default async function DashboardPage({
@@ -58,7 +111,9 @@ export default async function DashboardPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const sp = await searchParams;
-  const periodo: PeriodKey = isPeriodKey(sp.periodo) ? sp.periodo : "30d";
+  const custom = sp.periodo === "personalizado" ? parseCustomRange(sp.de, sp.ate) : null;
+  const periodo: PeriodKey =
+    sp.periodo === "personalizado" ? (custom ? "personalizado" : "30d") : isPeriodKey(sp.periodo) ? sp.periodo : "30d";
   const plataforma: PlatformFilter = isPlatformFilter(sp.plataforma) ? sp.plataforma : "todas";
 
   const user = await requireAuth();
@@ -70,13 +125,19 @@ export default async function DashboardPage({
   const config = getAdsConfigStatus();
   const isConfiguredOrg = config.organizationId === org.orgId;
 
-  const range = resolvePeriod(periodo);
+  const range: DateRange =
+    periodo === "personalizado" && custom ? custom : resolvePeriod(periodo === "personalizado" ? "30d" : periodo);
   const { fromIso, toIso } = rangeToIsoBounds(range);
+  const today = ymdInSaoPaulo(new Date());
+  const agendaMonth = parseAgendaMonth(sp.agenda) ?? `${range.until.slice(0, 7)}-01`;
+  const agendaRange = monthRange(agendaMonth);
+  const agendaBounds = rangeToIsoBounds(agendaRange);
+  const nav: HrefState = { periodo, plataforma, range, agenda: agendaMonth };
   const supabase = await createClient();
 
   // RLS já isola o tenant; o filtro explícito por org segue a doutrina e cobre
   // usuário com mais de uma organização.
-  const [adsRes, createdRes, wonRes, lastSyncRes] = await Promise.all([
+  const [adsRes, createdRes, wonRes, lastSyncRes, meetingsRes, monthCreatedRes, monthWonRes] = await Promise.all([
     supabase
       .from("ad_campaign_daily_metrics")
       .select(
@@ -114,7 +175,50 @@ export default async function DashboardPage({
           .limit(1),
       ),
     ),
+    // Agenda do mês: reuniões marcadas no lead (custom_fields.reuniao_em, ISO).
+    supabase
+      .from("crm_leads")
+      .select("id,title,custom_fields")
+      .eq("organization_id", org.orgId)
+      .not("custom_fields->>reuniao_em", "is", null)
+      .gte("custom_fields->>reuniao_em", agendaRange.since)
+      .lt("custom_fields->>reuniao_em", `${shiftMonth(agendaMonth, 1)}`)
+      .range(0, 999),
+    supabase
+      .from("crm_leads")
+      .select("created_at")
+      .eq("organization_id", org.orgId)
+      .gte("created_at", agendaBounds.fromIso)
+      .lt("created_at", agendaBounds.toIso)
+      .range(0, 9_999),
+    supabase
+      .from("crm_leads")
+      .select("closed_at")
+      .eq("organization_id", org.orgId)
+      .eq("status", "won")
+      .gte("closed_at", agendaBounds.fromIso)
+      .lt("closed_at", agendaBounds.toIso)
+      .range(0, 9_999),
   ]);
+
+  const meetings: AgendaMeeting[] = [];
+  for (const l of (meetingsRes.data ?? []) as {
+    id: string;
+    title: string;
+    custom_fields: Record<string, unknown> | null;
+  }[]) {
+    const raw = l.custom_fields?.reuniao_em;
+    if (typeof raw !== "string") continue;
+    const at = splitSaoPaulo(raw);
+    if (!at || at.date < agendaRange.since || at.date > agendaRange.until) continue;
+    meetings.push({ leadId: l.id, title: l.title, date: at.date, time: at.time });
+  }
+  const createdByDay = countByDay(
+    ((monthCreatedRes.data ?? []) as { created_at: string | null }[]).map((r) => ({ at: r.created_at })),
+  );
+  const wonByDay = countByDay(
+    ((monthWonRes.data ?? []) as { closed_at: string | null }[]).map((r) => ({ at: r.closed_at })),
+  );
 
   const allRows = (adsRes.data ?? []) as AdMetricRow[];
   const rows = plataforma === "todas" ? allRows : allRows.filter((r) => r.platform === plataforma);
@@ -208,6 +312,8 @@ export default async function DashboardPage({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {canSync && isConfiguredOrg && config.meta.configured && <SyncButton />}
+          {isConfiguredOrg && config.google.configured && <GoogleRefreshButton />}
+          {canSync && <GoogleScriptsLink />}
         </div>
       </header>
 
@@ -216,7 +322,7 @@ export default async function DashboardPage({
           {PERIODS.map((p) => (
             <Link
               key={p.key}
-              href={hrefWith(p.key, plataforma)}
+              href={hrefWith(nav, { periodo: p.key })}
               aria-current={p.key === periodo ? "page" : undefined}
               className={cn(
                 "rounded-sm px-3 py-1.5 text-xs font-medium transition-colors",
@@ -228,12 +334,20 @@ export default async function DashboardPage({
               {p.label}
             </Link>
           ))}
+          <CustomRangePicker
+            key={`${range.since}-${range.until}`}
+            since={range.since}
+            until={range.until}
+            today={today}
+            active={periodo === "personalizado"}
+            plataforma={plataforma}
+          />
         </div>
         <div className="flex flex-wrap gap-1 rounded-md border border-border bg-surface p-1">
           {(["todas", ...AD_PLATFORMS] as PlatformFilter[]).map((p) => (
             <Link
               key={p}
-              href={hrefWith(periodo, p)}
+              href={hrefWith(nav, { plataforma: p })}
               aria-current={p === plataforma ? "page" : undefined}
               className={cn(
                 "rounded-sm px-3 py-1.5 text-xs font-medium transition-colors",
@@ -301,6 +415,34 @@ export default async function DashboardPage({
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="rounded-lg border border-border bg-surface p-4 shadow-xs" aria-label="Agenda">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-sm font-semibold">
+            <CalendarDots aria-hidden />
+            Agenda · reuniões, leads e contratos
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="ghost" size="sm">
+              <Link href={hrefWith(nav, { agenda: `${today.slice(0, 7)}-01` })}>Hoje</Link>
+            </Button>
+            <AgendaRefreshButton />
+          </div>
+        </div>
+        {meetingsRes.error && (
+          <p className="mb-2 text-xs text-error-fg">Agenda indisponível: {meetingsRes.error.message}</p>
+        )}
+        <AgendaCalendar
+          month={agendaMonth}
+          today={today}
+          meetings={meetings}
+          createdByDay={createdByDay}
+          wonByDay={wonByDay}
+          prevHref={hrefWith(nav, { agenda: shiftMonth(agendaMonth, -1) })}
+          nextHref={hrefWith(nav, { agenda: shiftMonth(agendaMonth, 1) })}
+          highlight={range}
+        />
       </section>
 
       <section className="rounded-lg border border-border bg-surface p-4 shadow-xs">
