@@ -9,7 +9,8 @@ import { ArrowsClockwise, ArrowSquareOut } from "@/lib/ui/icons";
 
 import { refreshGoogleAds } from "../_actions";
 
-const SCRIPTS_URL = "https://ads.google.com/aw/bulk/scripts";
+// /aw/bulk/scripts dá 404 depois de escolher a conta; /management abre a lista.
+const SCRIPTS_URL = "https://ads.google.com/aw/bulk/scripts/management";
 
 /**
  * Atualiza o tráfego do Google no dashboard. Os dados chegam pelo Google Ads
